@@ -1,0 +1,72 @@
+name: Quality and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.2-pg16@sha256:00ba258a66dac104fd5171074a0084462a64a1369d8513f3d0a634e2f24d15bc
+        env:
+          POSTGRES_USER: atlasrag
+          POSTGRES_PASSWORD: ci-disposable
+          POSTGRES_DB: atlasrag_integration
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U atlasrag -d atlasrag_integration"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    env:
+      ATLASRAG_TEST_DATABASE_URL: postgresql+psycopg://atlasrag:ci-disposable@localhost:5432/atlasrag_integration
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@681c641aba71e4a1c380be3ab5e12ad51f415867
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked --python 3.12
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked mypy src
+      - run: uv run --locked pytest --cov=atlasrag --cov-report=term-missing --cov-report=xml
+      - run: uv run --locked coverage report --include="*/atlasrag/authorization.py,*/atlasrag/chunking.py,*/atlasrag/generation.py,*/atlasrag/jobs.py,*/atlasrag/evaluation.py" --fail-under=80
+      - run: uv build
+      - run: uv audit --locked --no-dev
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d --wait --wait-timeout 150
+      - run: uv run --locked python scripts/create_demo_data.py
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          persist-credentials: false
+      - name: Publish verified image to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --tag "$image" .
+          docker push "$image"

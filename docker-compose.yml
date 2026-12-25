@@ -1,0 +1,78 @@
+name: atlasrag
+
+x-application: &application
+  build: .
+  image: atlasrag:local
+  init: true
+  environment:
+    ATLASRAG_DATABASE_URL: "${ATLASRAG_COMPOSE_DATABASE_URL:-postgresql+psycopg://atlasrag:${POSTGRES_PASSWORD:-atlasrag-dev-only}@db:5432/atlasrag}"
+    ATLASRAG_EMBEDDING_PROVIDER: hashing
+    ATLASRAG_LOCAL_STORAGE_PATH: /app/data/uploads
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777,size=128m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg16@sha256:00ba258a66dac104fd5171074a0084462a64a1369d8513f3d0a634e2f24d15bc
+    environment:
+      POSTGRES_USER: atlasrag
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-atlasrag-dev-only}"
+      POSTGRES_DB: atlasrag
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlasrag -d atlasrag"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  migrate:
+    <<: *application
+    command: ["alembic", "upgrade", "head"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *application
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${ATLASRAG_HTTP_PORT:-8000}:8000"
+    volumes:
+      - uploads:/app/data
+
+  worker:
+    <<: *application
+    command: ["python", "-m", "atlasrag.worker"]
+    healthcheck:
+      disable: true
+    stop_grace_period: 75s
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - uploads:/app/data
+
+volumes:
+  uploads:
+  postgres:
