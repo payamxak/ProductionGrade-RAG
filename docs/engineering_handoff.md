@@ -47,8 +47,17 @@ Run the API and worker lines in their own terminals. See [development](developme
 
 For the semantic run, the evaluation command was `python scripts/run_evaluation.py --base-url http://127.0.0.1:18637/api/v1 --output evals/results/native-semantic --reranker --ingestion-timeout 300 --request-timeout 180`. It used the isolated Python environment with the locked models extra and CPU cache.
 
+## Release verification on December 26, 2026
+
+| Check | Result |
+| --- | --- |
+| Docker Compose build and startup | Passed on Docker Desktop's Linux engine in an isolated Compose project. Migrations exited successfully, the database, Redis and API were healthy, and the worker stayed up. |
+| Container demo | Passed. The worker ingested the demo corpus and the API answered “Blue permits are issued in May,” citing the matching section of `permits.md`. The test stack and its volumes were removed. |
+| Locked runtime dependency audit via PyPI | Passed. `pip-audit` 2.10.1 checked all 39 package versions exported by `uv export --locked --no-dev --no-emit-project`, including platform-specific pins. No packages were skipped and no known vulnerabilities were reported. |
+| Hosted workflow static validation | Passed with `actionlint`. |
+
 ## Remaining release gates
 
-Run Docker Compose and the demo on a host with a Linux engine; the Compose health graph and container build have not been executed here. Run the GitHub Actions workflow on a remote repository and confirm the audit works from a network that can reach OSV. No container image was published. The external generation adapter was contract-tested using an HTTP mock, without a paid-provider run.
+Run the GitHub Actions workflow once a repository remote and access are available. Its `uv audit --locked --no-dev` step still needs verification: OSV returned HTTP 403 from the local machine. No container image was published. The external generation adapter was contract-tested using an HTTP mock, without a paid-provider run.
 
 Advanced features deferred beyond this release include S3, Qdrant, OpenTelemetry, query rewriting, compression, per-workspace retrieval settings, streaming, and full retention automation. OCR, spreadsheet extraction and a frontend are not included. See [the implementation plan](implementation_plan.md) for milestones and the resume point.

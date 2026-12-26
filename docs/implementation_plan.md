@@ -18,7 +18,7 @@ The [master specification](../AtlasRAG_Master_Implementation_Spec.md) defines ac
 | 11. Operations | Verify metrics and run controlled query/upload load tests | Done |
 | 12. Security | Verify all specification §13.2 cases, input limits and prompt boundaries | Done |
 | 13. Deployment | Verify Docker, documented demo workflow, and CI quality gates | Implemented; Docker engine and hosted workflow verification pending |
-| 14. Release verification | Rerun quality, migrations, end-to-end, evaluation and deployment; publish handoff | Native and static verification done; external release gates blocked |
+| 14. Release verification | Rerun quality, migrations, end-to-end, evaluation and deployment; publish handoff | Native and Compose verification passed; hosted workflow and OSV gate pending |
 
 ## Reconnaissance
 
@@ -61,4 +61,4 @@ The [master specification](../AtlasRAG_Master_Implementation_Spec.md) defines ac
 
 ## Resume Point
 
-On a host with a working Linux Docker engine, run `docker compose up --build -d --wait`, then `uv run --locked python scripts/create_demo_data.py`. Run the GitHub workflow on a repository with access to OSV, confirm the dependency audit and integration gates, and record their results before publishing any release image. See the [engineering handoff](engineering_handoff.md) for exact verification commands and limitations.
+The Docker Compose build and live demo passed on December 26, 2026. The PyPI audit found no known vulnerabilities in the 39 locked runtime dependencies. Run the GitHub Actions workflow on the target repository, confirm the hosted OSV audit and integration checks, and record the results before publishing a release image. See the [engineering handoff](engineering_handoff.md) for verification commands and limitations.

@@ -2,6 +2,8 @@
 
 AtlasRAG is a Python 3.12 document search and question-answering platform. Its FastAPI application and ingestion worker share PostgreSQL with pgvector. It supports workspace roles, PDF/DOCX/TXT/Markdown uploads, hybrid search, source citations, private conversations and feedback. The default generator extracts supported source text locally.
 
+[Run AtlasRAG](docs/run_atlasrag.md) · [Use AtlasRAG](docs/use_atlasrag.md) · [Modules and algorithms](docs/modules.md)
+
 [Architecture](docs/architecture.md) · [API](docs/api.md) · [Security](docs/security.md) · [Implementation plan](docs/implementation_plan.md)
 
 ## Quick start
