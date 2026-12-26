@@ -4,7 +4,7 @@ x-application: &application
   build: .
   image: atlasrag:local
   init: true
-  environment:
+  environment: &application-environment
     ATLASRAG_DATABASE_URL: "${ATLASRAG_COMPOSE_DATABASE_URL:-postgresql+psycopg://atlasrag:${POSTGRES_PASSWORD:-atlasrag-dev-only}@db:5432/atlasrag}"
     ATLASRAG_EMBEDDING_PROVIDER: hashing
     ATLASRAG_LOCAL_STORAGE_PATH: /app/data/uploads
@@ -62,8 +62,21 @@ services:
   worker:
     <<: *application
     command: ["python", "-m", "atlasrag.worker"]
+    environment:
+      <<: *application-environment
+      ATLASRAG_WORKER_METRICS_PORT: "9101"
     healthcheck:
-      disable: true
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:9101/metrics', timeout=3).close()
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
     stop_grace_period: 75s
     depends_on:
       db:
