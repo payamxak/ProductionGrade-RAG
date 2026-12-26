@@ -17,8 +17,8 @@ The [master specification](../AtlasRAG_Master_Implementation_Spec.md) defines ac
 | 10. Evaluation | Run baselines and record metrics, versions, limitations and citation checks | Done |
 | 11. Operations | Verify metrics and run controlled query/upload load tests | Done |
 | 12. Security | Verify all specification §13.2 cases, input limits and prompt boundaries | Done |
-| 13. Deployment | Verify Docker, documented demo workflow, and CI quality gates | Compose passed; hosted verification stopped at Linux type checking |
-| 14. Release verification | Rerun quality, migrations, end-to-end, evaluation and deployment; publish handoff | Native and Compose verification passed; hosted verification on the fix is pending |
+| 13. Deployment | Verify Docker, documented demo workflow, and CI quality gates | Passed locally and on GitHub Actions |
+| 14. Release verification | Rerun quality, migrations, end-to-end, evaluation and deployment; publish handoff | Verification passed; no release tag published |
 
 ## Reconnaissance
 
@@ -61,4 +61,4 @@ The [master specification](../AtlasRAG_Master_Implementation_Spec.md) defines ac
 
 ## Resume Point
 
-The Docker Compose build and live demo passed on December 26, 2026. The PyPI audit found no known vulnerabilities in the 39 locked runtime dependencies. The hosted run on `b3332a0` stopped at Linux type checking. Push the parser fix, then confirm the hosted integration tests, OSV audit, and Compose smoke test before publishing a release image. See the [engineering handoff](engineering_handoff.md) for the run and verification commands.
+On December 26, 2026, the hosted run on `3af80f1` passed all verification steps, including the integration tests, OSV audit, Compose startup, and demo. A `v*` tag triggers the release verification and GHCR publish jobs. See the [engineering handoff](engineering_handoff.md) for the run and verification commands.

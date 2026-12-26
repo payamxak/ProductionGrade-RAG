@@ -56,11 +56,17 @@ For the semantic run, the evaluation command was `python scripts/run_evaluation.
 | Locked runtime dependency audit via PyPI | Passed. `pip-audit` 2.10.1 checked all 39 package versions exported by `uv export --locked --no-dev --no-emit-project`, including platform-specific pins. No packages were skipped and no known vulnerabilities were reported. |
 | Hosted workflow static validation | Passed with `actionlint`. |
 
-## Remaining release gates
+## Hosted verification and release status
 
-The checkout tracks `payamxak/ProductionGrade-RAG`. The December 26, 2026 [hosted run](https://github.com/payamxak/ProductionGrade-RAG/actions/runs/51961261604) on `b3332a0` stopped at `mypy`: Linux type checking could not resolve the Windows-only `subprocess.CREATE_NO_WINDOW` constant. The parser now sets that flag inside an explicit Windows branch. Push the fix to `main` to trigger a new verification run. The hosted integration tests, OSV audit, and Compose smoke test are still pending. The workflow publishes to GHCR only after verification succeeds on a `v*` tag; no image was published by this run.
+The initial December 26, 2026 [hosted run](https://github.com/payamxak/ProductionGrade-RAG/actions/runs/51961261604) on `b3332a0` stopped at `mypy`: Linux type checking could not resolve the Windows-only `subprocess.CREATE_NO_WINDOW` constant. The parser now sets that flag inside an explicit Windows branch.
+
+The [follow-up run](https://github.com/payamxak/ProductionGrade-RAG/actions/runs/51962959501) on `eae852d` passed type checking, PostgreSQL tests, the coverage gate, the package build, the OSV audit, and Compose configuration validation. The image built and migrations completed, but `docker compose up --build -d --wait --wait-timeout 150` rejected the running worker because it had no health check. Compose now probes the worker's loopback metrics endpoint.
+
+The December 26, 2026 [hosted verification run](https://github.com/payamxak/ProductionGrade-RAG/actions/runs/51964414831) on `3af80f1` passed all verification steps, including the PostgreSQL tests, dependency audit, Compose startup, and demo. The publish job was skipped on `main`. The workflow publishes to GHCR only after verification succeeds on a `v*` tag.
 
 With the fix, the locked Linux environment passed Ruff, mypy, all 54 tests against PostgreSQL with pgvector, the 80% core coverage gate (91% measured), and the package build. Windows type checking also passed. The local Linux `uv audit --locked --no-dev` attempt still received HTTP 403 from OSV.
+
+With the worker health check in place, the same `docker compose up` command passed locally. Docker reported the worker healthy, and the demo ingested its documents and returned a grounded answer citing `permits.md`.
 
 The external generation adapter was contract-tested using an HTTP mock, without a paid-provider run.
 
