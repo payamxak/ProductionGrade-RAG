@@ -60,6 +60,9 @@ def parse_original(
         str(settings.max_pdf_pages),
         str(settings.parser_memory_mb),
     ]
+    creation_flags = 0
+    if sys.platform == "win32":
+        creation_flags = subprocess.CREATE_NO_WINDOW
     with storage.materialize_for_parser(key) as source:
         try:
             result = subprocess.run(
@@ -70,7 +73,7 @@ def parse_original(
                 timeout=settings.parser_timeout_seconds,
                 check=False,
                 env=filtered,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                creationflags=creation_flags,
                 cwd=str(Path(sys.executable).resolve().parent),
             )
         except subprocess.TimeoutExpired:

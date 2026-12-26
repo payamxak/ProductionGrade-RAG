@@ -58,6 +58,10 @@ For the semantic run, the evaluation command was `python scripts/run_evaluation.
 
 ## Remaining release gates
 
-Run the GitHub Actions workflow once a repository remote and access are available. Its `uv audit --locked --no-dev` step still needs verification: OSV returned HTTP 403 from the local machine. No container image was published. The external generation adapter was contract-tested using an HTTP mock, without a paid-provider run.
+The checkout tracks `payamxak/ProductionGrade-RAG`. The December 26, 2026 [hosted run](https://github.com/payamxak/ProductionGrade-RAG/actions/runs/51961261604) on `b3332a0` stopped at `mypy`: Linux type checking could not resolve the Windows-only `subprocess.CREATE_NO_WINDOW` constant. The parser now sets that flag inside an explicit Windows branch. Push the fix to `main` to trigger a new verification run. The hosted integration tests, OSV audit, and Compose smoke test are still pending. The workflow publishes to GHCR only after verification succeeds on a `v*` tag; no image was published by this run.
+
+With the fix, the locked Linux environment passed Ruff, mypy, all 54 tests against PostgreSQL with pgvector, the 80% core coverage gate (91% measured), and the package build. Windows type checking also passed. The local Linux `uv audit --locked --no-dev` attempt still received HTTP 403 from OSV.
+
+The external generation adapter was contract-tested using an HTTP mock, without a paid-provider run.
 
 Advanced features deferred beyond this release include S3, Qdrant, OpenTelemetry, query rewriting, compression, per-workspace retrieval settings, streaming, and full retention automation. OCR, spreadsheet extraction and a frontend are not included. See [the implementation plan](implementation_plan.md) for milestones and the resume point.
