@@ -1,7 +1,10 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.cors import CORSMiddleware
 
@@ -72,6 +75,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(conversations_router, prefix=settings.api_v1_prefix)
     app.include_router(admin_router, prefix=settings.api_v1_prefix)
     app.include_router(metrics_router)
+
+    web = Path(__file__).parent / "web"
+
+    @app.get("/ui/index.html", include_in_schema=False)
+    async def chat_redirect() -> RedirectResponse:
+        return RedirectResponse("/")
+
+    app.mount("/ui", StaticFiles(directory=web), name="ui")
+
+    @app.get("/", include_in_schema=False)
+    async def chat_interface() -> HTMLResponse:
+        page = (web / "index.html").read_text(encoding="utf-8")
+        return HTMLResponse(
+            page.replace("__API_PREFIX__", settings.api_v1_prefix),
+            headers={
+                "Content-Security-Policy": "default-src 'self'; object-src 'none'; "
+                "base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+            },
+        )
 
     @app.get("/health/live", tags=["health"])
     async def live() -> Health:

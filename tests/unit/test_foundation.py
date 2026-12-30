@@ -58,3 +58,14 @@ def test_production_disables_api_documentation() -> None:
     with TestClient(create_app(Settings(app_env="production"))) as client:
         assert client.get("/openapi.json").status_code == 404
         assert client.get("/docs").status_code == 404
+
+
+def test_chat_interface_serves_local_assets_and_configured_api_prefix() -> None:
+    with TestClient(create_app(Settings(app_env="test", api_v1_prefix="/custom/v2"))) as client:
+        page = client.get("/")
+        assert page.status_code == 200
+        assert 'content="/custom/v2"' in page.text
+        assert "default-src 'self'" in page.headers["Content-Security-Policy"]
+        assert client.get("/ui/index.html", follow_redirects=False).headers["location"] == "/"
+        for asset in ("app.js", "chat.css", "atlas.svg"):
+            assert client.get(f"/ui/{asset}").status_code == 200

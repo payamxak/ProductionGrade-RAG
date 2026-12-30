@@ -1,6 +1,6 @@
 # Run AtlasRAG locally
 
-AtlasRAG runs as an HTTP API and a separate ingestion worker. The API accepts uploads and answers questions; the worker turns originals into searchable chunks. Both processes need the same PostgreSQL database and access to the same originals. Use Swagger UI, the scripts, or an HTTP client; there is no separate web frontend.
+AtlasRAG runs as an HTTP API and a separate ingestion worker. The API accepts uploads and answers questions; the worker turns originals into searchable chunks. Both processes need the same PostgreSQL database and access to the same originals. The API also serves the Atlas chat workspace directly, with no separate frontend server or build step.
 
 Run commands from the repository root. Choose one startup path, then run the demo or follow the [API walkthrough](use_atlasrag.md).
 
@@ -17,7 +17,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health/ready
 
 Readiness should return `{"status":"ok"}`. The one-off `migrate` service should have completed successfully; `api` and `worker` should be running. Compose starts PostgreSQL with pgvector and also provisions Redis, which AtlasRAG does not currently use. The stack uses hash embeddings and the local extractive generator.
 
-Open [Swagger UI](http://127.0.0.1:8000/docs). If port 8000 is occupied, set `$env:ATLASRAG_HTTP_PORT = '8001'` before launching Compose and use port 8001 in the health, Swagger, and API URLs. For logs use `docker compose logs --tail 100 migrate api worker`. Stop with `docker compose down`; named volumes retain the database and uploaded files.
+Open the [Atlas chat workspace](http://127.0.0.1:8000/) or [Swagger UI](http://127.0.0.1:8000/docs). If port 8000 is occupied, set `$env:ATLASRAG_HTTP_PORT = '8001'` before launching Compose and use port 8001 in the health, chat, Swagger, and API URLs. For logs use `docker compose logs --tail 100 migrate api worker`. Stop with `docker compose down`; named volumes retain the database and uploaded files.
 
 ## Option 2: Native Windows with PowerShell
 

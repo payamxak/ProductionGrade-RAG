@@ -2,6 +2,8 @@
 
 Start the API and worker with the [run guide](run_atlasrag.md). The examples use PowerShell and the default local API at `http://127.0.0.1:8000/api/v1`. You can also open [Swagger UI](http://127.0.0.1:8000/docs), run register and login there, then use **Authorize** with the returned access token and execute the same routes. Swagger UI is disabled in production.
 
+For a graphical experience, open the [Atlas chat workspace](http://127.0.0.1:8000/). Upload files, ask a question, or choose **Try sample chat** without signing in. Guest sessions create isolated accounts in the local database; the generated password is not retained, so sign in or register normally before uploading documents you want to access across sessions. Open Sources to see ingestion status, inspect documents and restrict retrieval to selected files. Click an answer's numbered citation to read the quoted text and its provenance. Your account's conversations are saved automatically.
+
 ## 1. Register, sign in, and create a workspace
 
 ```powershell
