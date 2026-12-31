@@ -52,6 +52,7 @@ class MessageResponse(OutputModel):
     latency_ms: int | None
     created_at: datetime
     citations: list[CitationResponse] = Field(default_factory=list)
+    feedback_rating: Literal["positive", "negative"] | None = None
 
 
 class ConversationDetail(ConversationResponse):
@@ -134,6 +135,7 @@ def get_conversation(
     )
     ids = [message.id for message in messages]
     citations: dict[UUID, list[CitationResponse]] = defaultdict(list)
+    ratings: dict[UUID, str] = {}
     if ids:
         for citation in db.scalars(
             select(Citation)
@@ -144,11 +146,24 @@ def get_conversation(
             .order_by(Citation.citation_index)
         ):
             citations[citation.message_id].append(citation_response(citation))
+        ratings = {
+            item.message_id: item.rating
+            for item in db.scalars(
+                select(Feedback).where(
+                    Feedback.workspace_id == workspace_id,
+                    Feedback.user_id == user.id,
+                    Feedback.message_id.in_(ids),
+                )
+            )
+        }
     return ConversationDetail(
         **ConversationResponse.model_validate(conversation).model_dump(),
         messages=[
             MessageResponse.model_validate(message).model_copy(
-                update={"citations": citations[message.id]}
+                update={
+                    "citations": citations[message.id],
+                    "feedback_rating": ratings.get(message.id),
+                }
             )
             for message in messages
         ],

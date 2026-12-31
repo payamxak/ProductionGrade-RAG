@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="atlasrag-api" content="__API_PREFIX__">
-  <meta name="theme-color" content="#173d36">
+  <meta name="theme-color" content="#e4edf3">
   <title>Atlas — Knowledge workspace</title>
   <link rel="icon" href="/ui/atlas.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/ui/chat.css?v=2">
-  <script src="/ui/app.js?v=2" defer></script>
+  <link rel="stylesheet" href="/ui/chat.css?v=3">
+  <script src="/ui/app.js?v=3" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-definitions" aria-hidden="true">
@@ -35,24 +35,28 @@
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4-1L20 7l-4-4L4 15v5Z"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 3v7h-7"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.2A9 9 0 0 1 8.8 3.5 9 9 0 1 0 20.5 15.2Z"/></symbol>
   </svg>
   <div class="shell sources-closed">
+    <button id="drawer-scrim" class="drawer-scrim" type="button" aria-label="Close open panel" hidden></button>
     <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
       <a class="brand" href="/">
         <img src="/ui/atlas.svg" alt="" width="37" height="37">
-        <span>atlas<span class="brand-period">.</span></span>
+        <span>atlas<span class="brand-period">.</span><small>KNOWLEDGE WORKSPACE</small></span>
       </a>
       <div class="workspace-picker">
         <span class="workspace-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
-        <select id="workspace-select" aria-label="Select workspace"><option>Personal workspace</option></select>
+        <select id="workspace-select" aria-label="Select workspace"><option value="">Personal workspace</option></select>
         <svg class="icon chevron"><use href="#i-chevron"/></svg>
       </div>
+      <p id="workspace-role" class="workspace-role">Your private library</p>
       <button id="new-chat" class="new-chat"><svg class="icon"><use href="#i-edit"/></svg> New chat <svg class="icon new-chat-plus"><use href="#i-plus"/></svg></button>
       <nav class="nav-links">
         <button class="nav-link" id="library-nav"><svg class="icon"><use href="#i-book"/></svg> Sources <span id="nav-count" class="nav-count">0</span></button>
         <button class="nav-link" id="sample-nav"><svg class="icon"><use href="#i-spark"/></svg> Sample library</button>
       </nav>
-      <div class="history-heading"><span>Chats</span><button id="history-search-toggle" class="icon-button" title="Search chats" aria-label="Search chats" aria-expanded="false"><svg class="icon"><use href="#i-search"/></svg></button></div>
+      <div class="history-heading"><span>Recent chats</span><button id="history-search-toggle" class="icon-button" title="Search chats" aria-label="Search chats" aria-controls="history-search-box" aria-expanded="false"><svg class="icon"><use href="#i-search"/></svg></button></div>
       <div id="history-search-box" class="history-search-box" hidden><input id="history-search" type="search" placeholder="Search chats" aria-label="Search chats"></div>
       <div class="history" id="history"><p>No chats yet</p></div>
       <div class="sidebar-bottom">
@@ -61,13 +65,16 @@
     </aside>
     <main class="main-area is-empty" id="main-area">
       <header class="topbar">
-        <div class="breadcrumbs"><button class="icon-button" id="menu-toggle" aria-label="Toggle navigation" title="Toggle navigation" aria-expanded="true"><svg class="icon"><use href="#i-menu"/></svg></button><strong id="chat-title">Atlas</strong></div>
-        <div class="top-actions"><span class="connection" id="connection" role="status" title="Checking connection"><i></i><span class="connection-text">Checking connection</span></span><button id="top-sign-in" class="subtle-button">Sign in</button><button id="sources-toggle" class="subtle-button panel-toggle" aria-label="Toggle source library" title="Toggle source library" aria-expanded="false"><svg class="icon"><use href="#i-panel"/></svg><span>Sources</span></button></div>
+        <div class="breadcrumbs"><button class="icon-button" id="menu-toggle" aria-label="Toggle navigation" title="Toggle navigation" aria-controls="sidebar" aria-expanded="true"><svg class="icon"><use href="#i-menu"/></svg></button><div class="title-stack"><span>KNOWLEDGE / CHAT</span><strong id="chat-title">New chat</strong></div></div>
+        <div class="top-actions"><button class="connection" id="connection" type="button" title="Check connection" aria-label="Check connection"><i></i><span class="connection-text" role="status">Checking connection</span></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" title="Switch appearance" aria-label="Switch appearance"><svg class="icon"><use href="#i-moon"/></svg></button><button id="top-sign-in" class="subtle-button">Sign in</button><button id="sources-toggle" class="subtle-button panel-toggle" aria-label="Toggle source library" title="Toggle source library" aria-controls="sources-panel" aria-expanded="false"><svg class="icon"><use href="#i-panel"/></svg><span>Sources</span></button></div>
       </header>
       <div class="conversation-scroll" id="conversation-scroll">
         <section class="welcome" id="welcome">
-          <img class="hero-mark" src="/ui/atlas.svg" width="56" height="56" alt="">
-          <h1>What would you like to ask?</h1>
+          <div class="hero-emblem"><img class="hero-mark" src="/ui/atlas.svg" width="56" height="56" alt=""></div>
+          <div class="eyebrow"><span></span> YOUR KNOWLEDGE, CONNECTED</div>
+          <h1>Ask your <em>knowledge.</em></h1>
+          <p>Turn your documents into clear, evidence-backed answers. Find the details that matter with Atlas.</p>
+          <div class="welcome-status" id="welcome-status"><svg class="icon"><use href="#i-book"/></svg><span>Add a source or explore the sample library</span></div>
         </section>
         <section id="messages" class="messages" aria-live="polite" hidden></section>
       </div>
@@ -75,29 +82,32 @@
         <div id="notice" class="notice" role="status" hidden></div>
         <form id="composer" class="composer">
           <textarea id="question" aria-label="Ask a question" placeholder="Ask anything about your documents…" rows="2" maxlength="2000"></textarea>
-          <div class="composer-controls"><div class="composer-options"><button id="attach-button" type="button" class="icon-button attach-button" title="Upload documents" aria-label="Upload documents"><svg class="icon"><use href="#i-plus"/></svg></button><label class="retrieval-select"><svg class="icon"><use href="#i-layers"/></svg><select id="retrieval" aria-label="Retrieval method"><option value="hybrid">Hybrid</option><option value="lexical">Keyword</option><option value="vector">Vector</option></select><svg class="icon"><use href="#i-chevron"/></svg></label><button id="scope-label" class="subtle-button scope-label" type="button" title="Choose sources">All sources</button></div><button id="send-button" class="send-button" type="submit" title="Send question" aria-label="Send question"><svg class="icon"><use href="#i-send"/></svg></button></div>
+          <div class="composer-controls"><div class="composer-options"><button id="attach-button" type="button" class="icon-button attach-button" title="Upload documents" aria-label="Upload documents"><svg class="icon"><use href="#i-plus"/></svg></button><label class="retrieval-select"><svg class="icon"><use href="#i-layers"/></svg><select id="retrieval" aria-label="Retrieval method"><option value="hybrid">Hybrid</option><option value="lexical">Keyword</option><option value="vector">Vector</option></select><svg class="icon"><use href="#i-chevron"/></svg></label><button id="settings-button" type="button" class="icon-button" title="Retrieval settings" aria-label="Retrieval settings"><svg class="icon"><use href="#i-settings"/></svg></button><button id="scope-label" class="subtle-button scope-label" type="button" title="Choose sources" aria-controls="sources-panel">All sources</button></div><button id="send-button" class="send-button" type="submit" title="Send question" aria-label="Send question"><svg class="icon"><use href="#i-send"/></svg></button></div>
         </form>
         <div class="quick-actions" id="quick-actions"><button id="upload-shortcut" class="quick-action"><svg class="icon"><use href="#i-upload"/></svg> Upload documents</button><button id="demo-button" class="quick-action"><svg class="icon"><use href="#i-spark"/></svg> Try sample chat</button><button id="sign-in" class="quick-action"><svg class="icon"><use href="#i-lock"/></svg> Sign in</button></div>
         <div class="suggestions" id="suggestions" hidden><button class="suggestion" data-question="When are blue permits issued?">When are blue permits issued?</button><button class="suggestion" data-question="What powers the observatory during winter operations?">What powers the observatory in winter?</button><button class="suggestion" data-question="What time does the harbor shuttle depart?">When does the shuttle depart?</button></div>
-        <div class="composer-footer">Answers are based on your sources.</div>
+        <div class="composer-footer"><span id="question-count">0 / 2000</span><span>Answers are based on your sources.</span><span class="keyboard-hint">Enter to send · Shift+Enter for new line</span></div>
       </div>
     </main>
     <aside id="sources-panel" class="sources-panel" aria-label="Source library">
-      <header class="panel-header"><h2>Sources <span id="source-count" class="count">0</span></h2><button id="close-sources" class="icon-button" title="Close source panel" aria-label="Close source panel"><svg class="icon"><use href="#i-close"/></svg></button></header>
-      <button class="upload-zone" id="upload-zone"><span class="upload-icon"><svg class="icon"><use href="#i-upload"/></svg></span><strong>Add files</strong><small>PDF, DOCX, TXT, MD</small></button>
+      <header class="panel-header"><div><span class="panel-kicker">YOUR LIBRARY</span><h2>Sources <span id="source-count" class="count">0</span></h2></div><button id="close-sources" class="icon-button" title="Close source panel" aria-label="Close source panel"><svg class="icon"><use href="#i-close"/></svg></button></header>
+      <button class="upload-zone" id="upload-zone"><span class="upload-icon"><svg class="icon"><use href="#i-upload"/></svg></span><strong>Add files</strong><small>Click or drop PDF, DOCX, TXT, MD</small></button>
       <input id="file-input" type="file" accept=".pdf,.docx,.txt,.md,.markdown" multiple hidden>
       <section id="citation-panel" class="citation-panel" hidden><div class="citation-heading"><strong>Evidence</strong><button class="icon-button" id="close-citation" title="Close evidence" aria-label="Close evidence"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="citation-content"></div></section>
-      <div class="library-heading"><strong>Documents</strong><button id="clear-selection" class="text-button" hidden>Clear filter</button></div>
+      <div id="library-status" class="library-status" role="status">No documents yet</div>
+      <div class="library-heading"><strong>Documents</strong><button id="clear-selection" class="text-button" hidden>Clear filter</button><button id="refresh-sources" class="icon-button" title="Refresh sources" aria-label="Refresh sources"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+      <label class="document-search"><svg class="icon"><use href="#i-search"/></svg><input type="search" id="document-search" placeholder="Find a document" aria-label="Search documents"></label>
       <div id="document-list" class="document-list"><div class="empty-library"><svg class="icon"><use href="#i-book"/></svg><p>No documents yet</p></div></div>
     </aside>
   </div>
-  <dialog id="auth-dialog" class="dialog">
+  <dialog id="auth-dialog" class="dialog" aria-labelledby="auth-title">
     <form id="auth-form"><div class="dialog-heading"><img src="/ui/atlas.svg" alt="" width="42" height="42"><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="auth-title">Welcome to Atlas</h2><p id="auth-subtitle">Sign in to access your knowledge workspace.</p><label id="name-field" hidden>Display name<input id="display-name" type="text" autocomplete="name" maxlength="120"></label><label>Email address<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required maxlength="128"></label><div id="auth-error" class="form-error" role="alert" hidden></div><button class="primary-button full-width" id="auth-submit" type="submit">Sign in</button><button class="text-button full-width" id="auth-mode" type="button">New here? Create an account</button></form>
   </dialog>
-  <dialog id="workspace-dialog" class="dialog"><form id="workspace-form"><div class="dialog-heading"><span class="upload-icon"><svg class="icon"><use href="#i-layers"/></svg></span><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="workspace-title">Create workspace</h2><label>Workspace name<input id="workspace-name" required maxlength="120" placeholder="Research notes"></label><div id="workspace-error" class="form-error" role="alert" hidden></div><button class="primary-button full-width" id="workspace-submit" type="submit">Create workspace</button></form></dialog>
-  <dialog id="account-dialog" class="dialog"><div class="dialog-heading"><span class="avatar" id="account-avatar">A</span><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="account-title">Account</h2><p id="account-detail"></p><button id="account-sign-in" class="primary-button full-width">Sign in to another account</button><button id="logout-button" class="subtle-button full-width">Sign out</button></dialog>
-  <dialog id="confirm-dialog" class="dialog"><form method="dialog"><h2 id="confirm-title">Confirm</h2><p id="confirm-description"></p><div class="dialog-actions"><button value="cancel" class="subtle-button">Cancel</button><button value="confirm" class="danger-button">Delete</button></div></form></dialog>
-  <dialog id="document-dialog" class="dialog document-dialog"><div class="dialog-heading"><span class="upload-icon"><svg class="icon"><use href="#i-file"/></svg></span><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="document-title">Document</h2><p id="document-detail"></p><div id="document-preview" class="document-preview"></div><div class="dialog-actions" id="document-actions"></div></dialog>
+  <dialog id="workspace-dialog" class="dialog" aria-labelledby="workspace-title"><form id="workspace-form"><div class="dialog-heading"><span class="upload-icon"><svg class="icon"><use href="#i-layers"/></svg></span><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="workspace-title">Create workspace</h2><label>Workspace name<input id="workspace-name" required maxlength="120" placeholder="Research notes"></label><div id="workspace-error" class="form-error" role="alert" hidden></div><button class="primary-button full-width" id="workspace-submit" type="submit">Create workspace</button></form></dialog>
+  <dialog id="account-dialog" class="dialog" aria-labelledby="account-title"><div class="dialog-heading"><span class="avatar" id="account-avatar">A</span><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="account-title">Account</h2><p id="account-detail"></p><label>Account identifier<input id="account-id" readonly></label><button id="copy-account-id" class="subtle-button full-width">Copy account ID</button><button id="account-sign-in" class="primary-button full-width">Sign in to another account</button><button id="logout-button" class="subtle-button full-width">Sign out</button></dialog>
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description"><form method="dialog"><h2 id="confirm-title">Confirm</h2><p id="confirm-description"></p><div class="dialog-actions"><button value="cancel" class="subtle-button" autofocus>Cancel</button><button value="confirm" class="danger-button">Delete</button></div></form></dialog>
+  <dialog id="document-dialog" class="dialog document-dialog" aria-labelledby="document-title"><div class="dialog-heading"><span class="upload-icon"><svg class="icon"><use href="#i-file"/></svg></span><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="document-title">Document</h2><p id="document-detail"></p><div id="document-attributes" class="document-attributes"></div><div id="document-preview" class="document-preview"></div><button id="load-chunks" class="subtle-button full-width" type="button" hidden>Load more text</button><div class="dialog-actions" id="document-actions"></div></dialog>
+  <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title"><form id="settings-form"><div class="dialog-heading"><span class="upload-icon"><svg class="icon"><use href="#i-settings"/></svg></span><button type="button" class="icon-button close-dialog" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="settings-title">Retrieval settings</h2><p>Choose how Atlas searches your indexed documents.</p><label>Evidence limit<input id="result-limit" type="number" min="1" max="50" required value="10"></label><label class="checkbox-label"><input id="rerank" type="checkbox" checked> Rerank candidate passages</label><label>File type<select id="extension-filter"><option value="">Any file type</option><option value="pdf">PDF</option><option value="docx">DOCX</option><option value="txt">TXT</option><option value="md">MD</option><option value="markdown">MARKDOWN</option></select></label><label>Page number (optional)<input id="page-filter" type="number" min="1" max="4000" placeholder="Any page"></label><label>Section title (optional)<input id="section-filter" maxlength="240" placeholder="Any section"></label><div class="dialog-actions"><button id="reset-settings" class="subtle-button" type="button">Reset defaults</button><button type="submit" class="primary-button">Apply settings</button></div></form></dialog>
   <noscript><div class="notice no-script">Enable JavaScript and open Atlas at http://127.0.0.1:8000/.</div></noscript>
   <div id="toast" class="toast" role="status" hidden></div>
 </body>

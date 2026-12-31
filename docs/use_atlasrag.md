@@ -4,6 +4,8 @@ Start the API and worker with the [run guide](run_atlasrag.md). The examples use
 
 For a graphical experience, open the [Atlas chat workspace](http://127.0.0.1:8000/). Upload files, ask a question, or choose **Try sample chat** without signing in. Guest sessions create isolated accounts in the local database; the generated password is not retained, so sign in or register normally before uploading documents you want to access across sessions. Open Sources to see ingestion status, inspect documents and restrict retrieval to selected files. Click an answer's numbered citation to read the quoted text and its provenance. Your account's conversations are saved automatically.
 
+Use the appearance button in the top bar to switch between light and dark glass themes. In the composer, select Hybrid, Keyword, or Vector retrieval and open the settings button to adjust the evidence limit, reranking, file type, page, and section filters. These settings apply to subsequent questions until you reset them. The source library also supports filename search, manual refresh, and selecting indexed documents. Open a document to see its metadata and, as a workspace owner or admin, browse its indexed text.
+
 ## 1. Register, sign in, and create a workspace
 
 ```powershell

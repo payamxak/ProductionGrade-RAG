@@ -99,6 +99,9 @@ def test_conversation_isolation_pagination_history_and_feedback(
         assert first.status_code == second.status_code == 200
         assert first.json()["id"] == second.json()["id"]
         assert second.json()["rating"] == "negative"
+        rated_history = client.get(path, headers=member, params={"offset": 8, "limit": 2}).json()
+        assert rated_history["messages"][0]["feedback_rating"] is None
+        assert rated_history["messages"][1]["feedback_rating"] == "negative"
         assert (
             client.post(
                 f"/api/v1/messages/{user_message['id']}/feedback",
